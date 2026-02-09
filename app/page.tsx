@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Sidebar } from '@/components/sidebar'
 import { Dashboard } from '@/components/dashboard'
 import { SnapshotForm } from '@/components/snapshot-form'
@@ -8,9 +9,14 @@ import { AICopilot } from '@/components/ai-copilot'
 import { LifeSimulator } from '@/components/life-simulator'
 import { NewsFeed } from '@/components/news-feed'
 import { useLocalStorage } from '@/hooks/use-local-storage'
+import { useAuth } from '@/lib/auth-context'
+import { useDemoData } from '@/hooks/use-demo-data'
 import type { TabType, MonthlySnapshot, UserProfile } from '@/lib/types'
 
 export default function Home() {
+  const router = useRouter()
+  const { user, isLoading: authLoading } = useAuth()
+  const useDemoData2 = useDemoData(user)
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
   const [snapshots, setSnapshots, snapshotsLoaded] = useLocalStorage<MonthlySnapshot[]>(
     'finwise-snapshots',
@@ -25,6 +31,13 @@ export default function Home() {
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/auth')
+    }
+  }, [authLoading, user, router])
 
   const handleSaveSnapshot = (snapshot: MonthlySnapshot) => {
     setSnapshots((prev) => {
@@ -46,8 +59,8 @@ export default function Home() {
     setActiveTab(tab)
   }
 
-  // Wait for client-side hydration
-  if (!mounted || !snapshotsLoaded || !profileLoaded) {
+  // Wait for client-side hydration and auth check
+  if (!mounted || !snapshotsLoaded || !profileLoaded || authLoading || !user) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">

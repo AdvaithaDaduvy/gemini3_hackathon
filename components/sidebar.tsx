@@ -1,7 +1,7 @@
 'use client'
 
 import React from "react"
-
+import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import type { TabType } from '@/lib/types'
 import {
@@ -13,8 +13,10 @@ import {
   Shield,
   Menu,
   X,
+  LogOut,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/lib/auth-context'
 import { useState } from 'react'
 
 interface SidebarProps {
@@ -31,7 +33,14 @@ const navItems: { id: TabType; label: string; icon: React.ReactNode }[] = [
 ]
 
 export function Sidebar({ activeTab, onTabChange }: SidebarProps) {
+  const router = useRouter()
+  const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const handleLogout = () => {
+    logout()
+    router.push('/auth')
+  }
 
   return (
     <>
@@ -95,14 +104,33 @@ export function Sidebar({ activeTab, onTabChange }: SidebarProps) {
             ))}
           </nav>
 
-          {/* Privacy badge */}
-          <div className="px-4 py-4 border-t border-sidebar-border">
+          {/* User Info and Privacy badge */}
+          <div className="px-4 py-4 border-t border-sidebar-border space-y-3">
+            {user && (
+              <div className="px-3 py-2 rounded-lg bg-sidebar-accent/30">
+                <p className="text-xs font-medium text-sidebar-foreground">
+                  {user.name}
+                </p>
+                <p className="text-xs text-sidebar-foreground/60">
+                  {user.email}
+                </p>
+              </div>
+            )}
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sidebar-accent/50">
               <Shield className="h-4 w-4 text-sidebar-primary" />
               <span className="text-xs text-sidebar-foreground/70">
                 Your data stays on your device
               </span>
             </div>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              size="sm"
+              className="w-full text-xs"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
           </div>
         </div>
       </aside>
