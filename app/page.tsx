@@ -16,7 +16,7 @@ import type { TabType, MonthlySnapshot, UserProfile } from '@/lib/types'
 export default function Home() {
   const router = useRouter()
   const { user, isLoading: authLoading } = useAuth()
-  const useDemoData2 = useDemoData(user)
+  useDemoData(user)
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
   const [snapshots, setSnapshots, snapshotsLoaded] = useLocalStorage<MonthlySnapshot[]>(
     'finwise-snapshots',

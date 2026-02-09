@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
-import type { MonthlySnapshot, AuthUser } from '@/lib/auth-context'
+import type { MonthlySnapshot, UserProfile } from '@/lib/types'
 
 // Demo user with realistic financial data
-const DEMO_USER = {
+const DEMO_USER: UserProfile & { id: string; email: string } = {
   id: '1',
   email: 'demo@example.com',
   name: 'Alex Johnson',
   financialGoals: ['Save 6 months emergency fund', 'Invest in index funds', 'Buy a house in 5 years'],
-  riskTolerance: 'moderate' as const,
+  riskTolerance: 'moderate',
   monthlyBudget: 5000,
 }
 
@@ -75,7 +75,7 @@ const DEMO_SNAPSHOTS: MonthlySnapshot[] = [
   },
 ]
 
-export function useDemoData(user: AuthUser | null) {
+export function useDemoData(user: any) {
   useEffect(() => {
     if (user && user.email === DEMO_USER.email) {
       // Initialize demo data in localStorage if demo user is logged in
